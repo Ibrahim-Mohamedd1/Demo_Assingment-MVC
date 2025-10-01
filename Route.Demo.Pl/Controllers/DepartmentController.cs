@@ -1,15 +1,17 @@
 ﻿using Demo.DAL.Models;
-using Demo.BLL;
+using Demo.BLL.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Route.Demo.Pl.Controllers
 {
-    public class DepartmentController 
+    public class DepartmentController(IDepartmentService _departmentService) : Controller 
     {
-        //DepartmentService departmentService Used Across All Action
-        //EmployeeService --> Assign Manager : This Service Needed Only For One Action
-        public DepartmentController(DepartmentService departmentService) //Call Service Department Service
+        //Get BaseUrl/Department/Index
+        [HttpGet]
+        public IActionResult Index()
         {
-            
-        }//Ask CLR To Create Object From DepartmentService
+            var departments = _departmentService.GetAllDepartmens();
+            return View(departments);
+        }
     }
 }

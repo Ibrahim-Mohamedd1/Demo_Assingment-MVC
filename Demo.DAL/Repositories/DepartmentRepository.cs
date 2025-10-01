@@ -8,7 +8,8 @@ using System.Threading.Tasks;
 namespace Demo.DAL.Repositories
 {
     //Primary Constructor .Net 8 Feature
-    internal class DepartmentRepository(ApplicationDbContext context) //High Level Model
+    public class DepartmentRepository(ApplicationDbContext _context) : IDepartmentRepository
+    //High Level Model
     {
 
 
@@ -16,9 +17,6 @@ namespace Demo.DAL.Repositories
         //Get Department By Id
         //ApplicationDbContext context = new ApplicationDbContext();  //Low Level Model
 
-        
-
-        private readonly ApplicationDbContext _context = context;//Null
 
         public Department? GetByID(int id)
         {
@@ -26,9 +24,36 @@ namespace Demo.DAL.Repositories
             return department;
         }
         //Get All Department 
+
+        public IEnumerable<Department> GetAll(bool withTracking = false)
+        {
+            if (withTracking) return _context.Departments.ToList();
+            else return _context.Departments.AsNoTracking().ToList();
+        }
+
         //Add Department 
+
+        public int Add(Department department)
+        {
+            _context.Departments.Add(department);
+            return _context.SaveChanges();
+        }
+
         //Update Department 
+
+        public int Update(Department department)
+        {
+            _context.Departments.Update(department);
+            return _context.SaveChanges();
+        }
+
         //Delete Department 
-        
+
+        public int Remove(Department department)
+        {
+            _context.Departments.Remove(department);
+            return _context.SaveChanges();
+        }
+
     }
 }

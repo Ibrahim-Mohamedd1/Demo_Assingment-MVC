@@ -1,4 +1,6 @@
+using Demo.BLL.Services;
 using Demo.DAL.Data.Contexts;
+using Demo.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace Route.Demo.Pl
@@ -21,9 +23,12 @@ namespace Route.Demo.Pl
             {
                 //var conString = builder.Configuration["ConnectionStrings:DefaultConnection"];
                 //var conString = builder.Configuration.GetSection("ConnectionStrings")["DefaultConnections"];
-                var conString = builder.Configuration.GetConnectionString("DefaultConnections");
+                var conString = builder.Configuration.GetConnectionString("DefaultConnection");
                 options.UseSqlServer(conString);
             });
+
+            builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+            builder.Services.AddScoped<IDepartmentService, DepartmentService>();
             #endregion
 
             var app = builder.Build();
