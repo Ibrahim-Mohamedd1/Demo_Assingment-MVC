@@ -37,10 +37,10 @@ namespace Demo_Assingment
             //}); //Mixed Segment 
             #endregion
 
-
+            app.UseStaticFiles();
             app.MapControllerRoute(
                 name: "Default", 
-                pattern: "{Controller=Movies}/{Action=Index}/{id:int?}"
+                pattern: "{Controller=Home}/{Action=Index}/{id?}"
                 );
 
             app.Run();
