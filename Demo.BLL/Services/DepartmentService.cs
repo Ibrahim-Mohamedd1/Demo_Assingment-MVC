@@ -21,7 +21,7 @@ namespace Demo.BLL.Services
         }
 
         //Get By Id
-        public DepartmentDetailsDto? GetById(int id)
+        public DepartmentDetailsDto? GetDepartmentById(int id)
         {
             var dept = _departmentRepository.GetByID(id);
             //if (dept is null) return null;

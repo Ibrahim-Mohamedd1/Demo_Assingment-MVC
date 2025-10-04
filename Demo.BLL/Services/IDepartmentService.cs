@@ -7,7 +7,7 @@ namespace Demo.BLL.Services
         int AddDepartment(CreatedDepartmentDto departmentDto);
         bool DeleteDepartment(int id);
         IEnumerable<DepartmentDto> GetAllDepartmens();
-        DepartmentDetailsDto? GetById(int id);
+        DepartmentDetailsDto? GetDepartmentById(int id);
         int UpdateDepartment(UpdateDepartmentDto departmentDto);
     }
 }
