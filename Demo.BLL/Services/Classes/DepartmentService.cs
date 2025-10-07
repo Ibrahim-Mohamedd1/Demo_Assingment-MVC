@@ -1,14 +1,15 @@
-﻿using Demo.BLL.DTOs;
+﻿using Demo.BLL.DTOs.DepartmentDtos;
 using Demo.BLL.Factroirs;
+using Demo.BLL.Services.Interfaces;
 using Demo.DAL.Models;
-using Demo.DAL.Repositories;
+using Demo.DAL.Repositories.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Demo.BLL.Services
+namespace Demo.BLL.Services.Classes
 {
     public class DepartmentService(IDepartmentRepository _departmentRepository) : IDepartmentService
     {

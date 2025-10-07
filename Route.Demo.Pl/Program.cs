@@ -1,6 +1,9 @@
-using Demo.BLL.Services;
+using Demo.BLL.Mapping_Profiles;
+using Demo.BLL.Services.Classes;
+using Demo.BLL.Services.Interfaces;
 using Demo.DAL.Data.Contexts;
-using Demo.DAL.Repositories;
+using Demo.DAL.Repositories.Classes;
+using Demo.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace Route.Demo.Pl
@@ -29,6 +32,12 @@ namespace Route.Demo.Pl
 
             builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
             builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+            builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+            builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+
+
+            //builder.Services.AddAutoMapper(typeof(ProjectReference).Assembly); //XXXXXXXXX
+            builder.Services.AddAutoMapper(M => M.AddProfile( new MappingProfiles()));
             #endregion
 
             var app = builder.Build();

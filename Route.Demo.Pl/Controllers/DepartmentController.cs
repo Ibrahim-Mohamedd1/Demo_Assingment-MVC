@@ -1,8 +1,9 @@
 ﻿using Demo.DAL.Models;
-using Demo.BLL.Services;
 using Microsoft.AspNetCore.Mvc;
 using Demo.BLL.DTOs;
 using Route.Demo.Pl.ViewModels.DepartmentViewModels;
+using Demo.BLL.Services.Interfaces;
+using Demo.BLL.DTOs.DepartmentDtos;
 
 namespace Route.Demo.Pl.Controllers
 {
@@ -110,6 +111,7 @@ namespace Route.Demo.Pl.Controllers
 
             var deptViewModel = new DepartmentEditViewModel()
             {
+                Id = departmnet.Id,
                 Name = departmnet.Name,
                 Code = departmnet.Code,
                 DateOfCreation = departmnet.DateOfCreation,
@@ -126,6 +128,7 @@ namespace Route.Demo.Pl.Controllers
             {
                 var updateDeptDto = new UpdateDepartmentDto()
                 {
+                    Id = id,
                     Code = viewModel.Code,
                     Name = viewModel.Name,
                     DateOfCreation = viewModel.DateOfCreation,
