@@ -1,7 +1,7 @@
 ﻿@*
     For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 *@
-@model DepartmentEditViewModel
+@model DepartmentViewModel
 
 
 
@@ -11,27 +11,21 @@
        
         <input type="hidden" asp-for="Id" />
 
-        <div class="form-group mb-3">
-            <label class="form-label" asp-for="Code"></label>
-            <input asp-for="Code" class="form-control" />
-            <span asp-validation-for="Code" class="text-danger"></span>
-        </div>
-        <div class="form-group mb-3">
-            <label class="form-label" asp-for="Name"></label>
-            <input asp-for="Name" class="form-control" />
-            <span asp-validation-for="Name" class="text-danger"></span>
-        </div>
-        <div class="form-group mb-3">
-            <label class="form-label" asp-for="Description"></label>
-            <textarea class="form-control" asp-for="Description"></textarea>
-        </div>
-        <div class="form-group mb-3">
-            <label class="form-label" asp-for="DateOfCreation"></label>
-            <input asp-for="DateOfCreation" class="form-control" />
-        </div>
+
+        <partial name="PartialViews/CreateEditPartialView" />
+
+
+
         <div class="mt-4 m-auto">
             <input class="btn btn-success" type="submit" value="Edit" />
             <a asp-controller="Department" asp-action="Index" class="btn btn-outline-dark">Back to list</a>
         </div>
     </form>
 
+
+
+@section ValidationScripts{
+
+        <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+        <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}

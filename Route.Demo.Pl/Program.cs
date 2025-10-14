@@ -4,6 +4,7 @@ using Demo.BLL.Services.Interfaces;
 using Demo.DAL.Data.Contexts;
 using Demo.DAL.Repositories.Classes;
 using Demo.DAL.Repositories.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Route.Demo.Pl
@@ -17,7 +18,10 @@ namespace Route.Demo.Pl
             #region Configure Services : Add Services To The DI Container
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
             //builder.Services.AddScoped<ApplicationDbContext>();//Register Service 
             //Give CLR Permission To Inject This Service If Needed
 
@@ -27,7 +31,7 @@ namespace Route.Demo.Pl
                 //var conString = builder.Configuration["ConnectionStrings:DefaultConnection"];
                 //var conString = builder.Configuration.GetSection("ConnectionStrings")["DefaultConnections"];
                 var conString = builder.Configuration.GetConnectionString("DefaultConnection");
-                options.UseSqlServer(conString);
+                options.UseSqlServer(conString).UseLazyLoadingProxies();
             });
 
             builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();

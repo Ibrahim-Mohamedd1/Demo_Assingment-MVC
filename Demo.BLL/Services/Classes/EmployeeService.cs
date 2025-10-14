@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Azure;
 using Demo.BLL.DTOs.DepartmentDtos;
 using Demo.BLL.DTOs.EmployeeDtos;
 using Demo.BLL.Services.Interfaces;
@@ -18,6 +19,50 @@ namespace Demo.BLL.Services.Classes
         {
             var employees = _employeeRepository.GetAll();
             return _mapper.Map<IEnumerable<Employee>, IEnumerable<EmployeeDto>>(employees); ;
+
+            //var employees = _employeeRepository.GetAll(e => new EmployeeDto()
+            //{
+            //    Id = e.Id,
+            //    Name = e.Name,
+            //    Salary = e.Salary,
+            //    Age = e.Age
+            //}).Where(e=>e.Age > 25);
+
+            //return employees;
+
+
+            #region IEnumerable
+            //var res = _employeeRepository.GetIEnumerable()
+            //                                .Where(e => e.IsDeleted == false)
+            //                                .Select(e => new EmployeeDto()
+            //                                {
+            //                                    Id = e.Id,
+            //                                    Name = e.Name,
+            //                                    Age = e.Age,
+            //                                });
+
+            ////Selecr *
+            ////From Employee as [e]
+
+            //return res.ToList(); 
+            #endregion
+
+            #region IQueryable
+            // var res = _employeeRepository.GetIQueryable()
+            //                              .Where(e => e.IsDeleted == false)
+            //                              .Select(e => new EmployeeDto()
+            //                              {
+            //                                  Id = e.Id,
+            //                                  Name = e.Name,
+            //                                  Age = e.Age,
+            //                              });
+
+            ////SELECT[e].[Id], [e].[Name], [e].[Age]
+            ////FROM[Employees] AS[e]
+            ////WHERE[e].[IsDeleted] = CAST(0 AS bit)
+
+            // return res.ToList(); 
+            #endregion
         }
 
         public EmployeeDetailsDto? GetEmployeeById(int id)
@@ -25,6 +70,9 @@ namespace Demo.BLL.Services.Classes
             var employee = _employeeRepository.GetByID(id);
 
             return employee is null ? null : _mapper.Map<EmployeeDetailsDto>(employee);
+
+
+
         }
 
         public int AddEmployee(CreatedEmployeeDto dto)

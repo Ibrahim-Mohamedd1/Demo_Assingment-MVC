@@ -27,6 +27,14 @@ namespace Route.Demo.Pl.Controllers
         [HttpGet]
         public IActionResult Index()
         {
+            //ViewData["Msg01"] = "Hello From View Data";
+            //ViewBag.Msg02 = "Hello From View Bag";
+
+
+            ViewData["Department01"] = new DepartmentDto() { Name = "TestViewData" };
+            ViewBag.Department02 = new DepartmentDto() { Name = "TestViewBag" };
+
+
             var departments = _departmentService.GetAllDepartmens();
             return View(departments);
         }
@@ -39,19 +47,35 @@ namespace Route.Demo.Pl.Controllers
         }
 
         [HttpPost]
-        public IActionResult Create(CreatedDepartmentDto departmentDto)
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(DepartmentViewModel departmentModel)
         {
             if (ModelState.IsValid)
             {
                 try
                 {
-                    int res = _departmentService.AddDepartment(departmentDto);
-                    if (res > 0) return RedirectToAction(nameof(Index)); //XXXXX
-                    else
+
+                    var departmentDto = new CreatedDepartmentDto()
                     {
-                        ModelState.AddModelError(string.Empty, "Department Can't Be Added");
-                        return View(departmentDto);
-                    }
+                        Code = departmentModel.Code,
+                        Name = departmentModel.Name,
+                        Description = departmentModel.Description,
+                        DateOfCreation = departmentModel.DateOfCreation
+                    };
+
+
+                    int res = _departmentService.AddDepartment(departmentDto);
+                    string msg;
+
+
+
+
+                    if (res > 0) msg = $"Department {departmentModel.Name} Is Created Successfully"; //XXXXX
+                    else msg = $"Department {departmentModel.Name} Is Not Created";
+
+
+                    TempData["Message"] = msg;
+                    return RedirectToAction(nameof(Index));
                 }
                 catch (Exception ex)
                 {
@@ -62,7 +86,7 @@ namespace Route.Demo.Pl.Controllers
                         //1) Devolpment => Log Error In Console And Return The Same View With Error Message
 
                         ModelState.AddModelError(string.Empty, ex.Message);
-                        return View(departmentDto);
+                        return View(departmentModel);
 
                     }
                     else
@@ -70,14 +94,14 @@ namespace Route.Demo.Pl.Controllers
                         //2) Devolpment => Log Error In File | Table And Return The Same View With Error Message
 
                         //_logger.LogError(ex.Message);
-                        return View(departmentDto);
+                        return View(departmentModel);
 
 
                     }
 
                 }
             }
-            else return View(departmentDto);
+            else return View(departmentModel);
         }
         #endregion
         #region Details
@@ -109,7 +133,7 @@ namespace Route.Demo.Pl.Controllers
             if (departmnet is null) return NotFound();
 
 
-            var deptViewModel = new DepartmentEditViewModel()
+            var deptViewModel = new DepartmentViewModel()
             {
                 Id = departmnet.Id,
                 Name = departmnet.Name,
@@ -121,7 +145,7 @@ namespace Route.Demo.Pl.Controllers
         }
 
         [HttpPost]
-        public IActionResult Edit([FromRoute]int id, DepartmentEditViewModel viewModel)
+        public IActionResult Edit([FromRoute]int id, DepartmentViewModel viewModel)
         {
             if (!ModelState.IsValid) return View(viewModel);
             try

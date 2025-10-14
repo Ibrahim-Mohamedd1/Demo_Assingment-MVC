@@ -5,11 +5,15 @@ using Demo.BLL.Services.Interfaces;
 using Demo.DAL.Models.EmployeeModel;
 using Demo.DAL.Models.Shared.Enums;
 using Microsoft.AspNetCore.Mvc;
+using Route.Demo.Pl.ViewModels.EmployeeViewModel;
 
 namespace Route.Demo.Pl.Controllers
 {
-    public class EmployeesController(IEmployeeService _employeeService, IWebHostEnvironment _environment) : Controller
+    public class EmployeesController(IEmployeeService _employeeService, 
+                                     IWebHostEnvironment _environment
+                                     ) : Controller
     {
+
         public IActionResult Index()
         {
             var employees = _employeeService.GetAllEmployees();
@@ -18,24 +22,41 @@ namespace Route.Demo.Pl.Controllers
 
         #region Create
         [HttpGet]
-        public IActionResult Create()
+        public IActionResult Create(/*[FromServices]IDepartmentService _departmentService*/)
         {
+            //ViewData["Departments"] = _departmentService.GetAllDepartmens();
             return View();
         }
 
         [HttpPost]
-        public IActionResult Create(CreatedEmployeeDto dto)
+        public IActionResult Create(EmployeeViewModel model)
         {
             if (ModelState.IsValid)
             {
                 try
                 {
+                    var dto = new CreatedEmployeeDto()
+                    {
+                        Name = model.Name,
+                        Email = model.Email,
+                        Age = model.Age,
+                        Address = model.Address,
+                        DepartmentId = model.DepartmentId,
+                        EmployeeType = model.EmployeeType,
+                        Gender = model.Gender,
+                        HiringDate = model.HiringDate,
+                        IsActive = model.IsActive,
+                        PhoneNumber = model.PhoneNumber,
+                        Salary = model.Salary
+                    };
+
+
                     int res = _employeeService.AddEmployee(dto);
                     if (res > 0) return RedirectToAction(nameof(Index)); //XXXXX
                     else
                     {
                         ModelState.AddModelError(string.Empty, "Employee Can't Be Added");
-                        return View(dto);
+                        return View(model);
                     }
                 }
                 catch (Exception ex)
@@ -47,7 +68,7 @@ namespace Route.Demo.Pl.Controllers
                         //1) Devolpment => Log Error In Console And Return The Same View With Error Message
 
                         ModelState.AddModelError(string.Empty, ex.Message);
-                        return View(dto);
+                        return View(model);
 
                     }
                     else
@@ -55,14 +76,14 @@ namespace Route.Demo.Pl.Controllers
                         //2) Devolpment => Log Error In File | Table And Return The Same View With Error Message
 
                         //_logger.LogError(ex.Message);
-                        return View(dto);
+                        return View(model);
 
 
                     }
 
                 }
             }
-            else return View(dto);
+            else return View(model);
         }
         #endregion
         #region Details
@@ -86,9 +107,8 @@ namespace Route.Demo.Pl.Controllers
 
             if (emp is null) return NotFound();//404
 
-            var dto = new UpdatedEmployeeDto()
+            var dto = new EmployeeViewModel()
             {
-                Id = emp.Id,
                 Name = emp.Name,
                 Age = emp.Age,
                 Address = emp.Address,
@@ -99,18 +119,36 @@ namespace Route.Demo.Pl.Controllers
                 IsActive = emp.IsActive,
                 EmployeeType = Enum.Parse<EmployeeType>(emp.EmployeeType),
                 Gender = Enum.Parse<Gender>(emp.Gender),
+                DepartmentId = emp.DepartmentId
             };
 
             return View(dto);
         }
         [HttpPost]
-        public IActionResult Edit([FromRoute] int id, UpdatedEmployeeDto dto)
+        public IActionResult Edit([FromRoute] int id, EmployeeViewModel model)
         {
-            if (id != dto.Id) return BadRequest();
+            
 
-            if (!ModelState.IsValid) return View(dto);
+            if (!ModelState.IsValid) return View(model);
             try
             {
+                var dto = new UpdatedEmployeeDto()
+                {
+                    Id = id,
+                    Name = model.Name,
+                    Email = model.Email,
+                    Age = model.Age,
+                    Address = model.Address,
+                    DepartmentId = model.DepartmentId,
+                    EmployeeType = model.EmployeeType,
+                    Gender = model.Gender,
+                    HiringDate = model.HiringDate,
+                    IsActive = model.IsActive,
+                    PhoneNumber = model.PhoneNumber,
+                    Salary = model.Salary
+                };
+
+
                 var res = _employeeService.UpdateEmployee(dto);
                 if (res > 0) return RedirectToAction(nameof(Index));
                 return View(dto);
@@ -124,7 +162,7 @@ namespace Route.Demo.Pl.Controllers
                     //1) Devolpment => Log Error In Console And Return The Same View With Error Message
 
                     ModelState.AddModelError(string.Empty, ex.Message);
-                    return View(dto);
+                    return View(model);
 
                 }
                 else
@@ -132,7 +170,7 @@ namespace Route.Demo.Pl.Controllers
                     //2) Devolpment => Log Error In File | Table And Return The Same View With Error Message
 
                     //_logger.LogError(ex.Message);
-                    return View(dto);
+                    return View(model);
 
 
                 }
