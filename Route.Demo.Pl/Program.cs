@@ -1,4 +1,5 @@
 using Demo.BLL.Mapping_Profiles;
+using Demo.BLL.Services.AttachmentServices;
 using Demo.BLL.Services.Classes;
 using Demo.BLL.Services.Interfaces;
 using Demo.DAL.Data.Contexts;
@@ -34,10 +35,16 @@ namespace Route.Demo.Pl
                 options.UseSqlServer(conString).UseLazyLoadingProxies();
             });
 
-            builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+            //builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
             builder.Services.AddScoped<IDepartmentService, DepartmentService>();
-            builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+            //builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
             builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+
+
+
+
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 
 
             //builder.Services.AddAutoMapper(typeof(ProjectReference).Assembly); //XXXXXXXXX

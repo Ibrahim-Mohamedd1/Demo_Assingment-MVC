@@ -2,6 +2,7 @@
 using Azure;
 using Demo.BLL.DTOs.DepartmentDtos;
 using Demo.BLL.DTOs.EmployeeDtos;
+using Demo.BLL.Services.AttachmentServices;
 using Demo.BLL.Services.Interfaces;
 using Demo.DAL.Models.EmployeeModel;
 using Demo.DAL.Repositories.Interfaces;
@@ -13,14 +14,28 @@ using System.Threading.Tasks;
 
 namespace Demo.BLL.Services.Classes
 {
-    public class EmployeeService(IEmployeeRepository _employeeRepository , IMapper _mapper) : IEmployeeService
+    public class EmployeeService(IUnitOfWork unitOfWork , IMapper _mapper , IAttachmentService _attachmentService) : IEmployeeService
     {
-        public IEnumerable<EmployeeDto> GetAllEmployees(bool withTracking = false)
-        {
-            var employees = _employeeRepository.GetAll();
-            return _mapper.Map<IEnumerable<Employee>, IEnumerable<EmployeeDto>>(employees); ;
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-            //var employees = _employeeRepository.GetAll(e => new EmployeeDto()
+        public IEnumerable<EmployeeDto> GetAllEmployees(string? EmployeeSearchName, bool withTracking = false)
+        {
+            //var employees = _unitOfWork.EmployeeRepository.GetAll(e => e.Name.ToLower().Contains(EmployeeSearchName.ToLower()));
+            //return _mapper.Map<IEnumerable<Employee>, IEnumerable<EmployeeDto>>(employees); 
+
+
+
+            IEnumerable<Employee> employees;
+
+            if (string.IsNullOrWhiteSpace(EmployeeSearchName))
+                employees = unitOfWork.EmployeeRepository.GetAll();
+            else
+                employees = unitOfWork.EmployeeRepository.GetAll(e => e.Name.ToLower().Contains(EmployeeSearchName.ToLower()));
+
+            return _mapper.Map<IEnumerable<Employee>, IEnumerable<EmployeeDto>>(employees); 
+
+
+            //var employees = _unitOfWork.EmployeeRepository.GetAll(e => new EmployeeDto()
             //{
             //    Id = e.Id,
             //    Name = e.Name,
@@ -29,10 +44,8 @@ namespace Demo.BLL.Services.Classes
             //}).Where(e=>e.Age > 25);
 
             //return employees;
-
-
             #region IEnumerable
-            //var res = _employeeRepository.GetIEnumerable()
+            //var res = _unitOfWork.EmployeeRepository.GetIEnumerable()
             //                                .Where(e => e.IsDeleted == false)
             //                                .Select(e => new EmployeeDto()
             //                                {
@@ -46,9 +59,8 @@ namespace Demo.BLL.Services.Classes
 
             //return res.ToList(); 
             #endregion
-
             #region IQueryable
-            // var res = _employeeRepository.GetIQueryable()
+            // var res = _unitOfWork.EmployeeRepository.GetIQueryable()
             //                              .Where(e => e.IsDeleted == false)
             //                              .Select(e => new EmployeeDto()
             //                              {
@@ -67,7 +79,7 @@ namespace Demo.BLL.Services.Classes
 
         public EmployeeDetailsDto? GetEmployeeById(int id)
         {
-            var employee = _employeeRepository.GetByID(id);
+            var employee = unitOfWork.EmployeeRepository.GetByID(id);
 
             return employee is null ? null : _mapper.Map<EmployeeDetailsDto>(employee);
 
@@ -77,23 +89,33 @@ namespace Demo.BLL.Services.Classes
 
         public int AddEmployee(CreatedEmployeeDto dto)
         {
-            var emplyee = _mapper.Map<Employee>(dto);
-            return _employeeRepository.Add(emplyee);
+            var employee = _mapper.Map<Employee>(dto);
+
+
+            if(dto.Image is not null)
+            employee.ImageName = _attachmentService.Upload(dto.Image, "Image");
+
+             _unitOfWork.EmployeeRepository.Add(employee);
+
+
+            return _unitOfWork.SaveChanges();
         }
         public int UpdateEmployee(UpdatedEmployeeDto dto)
         {
-            var emplyee = _mapper.Map<Employee>(dto);
-            return _employeeRepository.Update(emplyee);
+            var employee = _mapper.Map<Employee>(dto);
+             _unitOfWork.EmployeeRepository.Update(employee);
+             return _unitOfWork.SaveChanges();
         }
 
         public bool DeleteEmployee(int id)
         {
-            var employee = _employeeRepository.GetByID(id);
+            var employee = unitOfWork.EmployeeRepository.GetByID(id);
             if (employee is null) return false;
             else
             {
                 employee.IsDeleted = true;
-                return _employeeRepository.Update(employee) > 0 ? true : false;
+                _unitOfWork.EmployeeRepository.Update(employee);
+                return  _unitOfWork.SaveChanges() > 0 ? true : false;
             }
         }
 

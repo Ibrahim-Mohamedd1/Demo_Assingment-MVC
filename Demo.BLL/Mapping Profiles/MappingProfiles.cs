@@ -40,6 +40,7 @@ namespace Demo.BLL.Mapping_Profiles
 
             CreateMap<CreatedEmployeeDto, Employee>()
                 .ForMember(dest => dest.HiringDate, Options => Options.MapFrom(src => src.HiringDate.ToDateTime(new TimeOnly())))
+                //.ForMember(dest => dest.ImageName, Options => Options.MapFrom(src => src.HiringDate.ToDateTime(new TimeOnly())))
                 .ReverseMap();
 
 

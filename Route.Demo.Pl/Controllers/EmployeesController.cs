@@ -14,9 +14,9 @@ namespace Route.Demo.Pl.Controllers
                                      ) : Controller
     {
 
-        public IActionResult Index()
+        public IActionResult Index( string? EmployeeSearchName)//Model Binding
         {
-            var employees = _employeeService.GetAllEmployees();
+            var employees = _employeeService.GetAllEmployees(EmployeeSearchName);//Local Filter
             return View(employees);
         }
 
@@ -47,7 +47,8 @@ namespace Route.Demo.Pl.Controllers
                         HiringDate = model.HiringDate,
                         IsActive = model.IsActive,
                         PhoneNumber = model.PhoneNumber,
-                        Salary = model.Salary
+                        Salary = model.Salary,
+                        Image = model.Image
                     };
 
 

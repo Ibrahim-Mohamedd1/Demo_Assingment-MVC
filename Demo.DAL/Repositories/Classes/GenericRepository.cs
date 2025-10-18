@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Demo.DAL.Data.Contexts;
+using System.Linq.Expressions;
 
 namespace Demo.DAL.Repositories.Classes
 {
@@ -20,6 +21,7 @@ namespace Demo.DAL.Repositories.Classes
             var entity = _dbContext.Set<TEntity>().Find(id);
             return entity;
         }
+
         //Get All TEntity 
 
         public IEnumerable<TEntity> GetAll(bool withTracking = false)
@@ -39,29 +41,47 @@ namespace Demo.DAL.Repositories.Classes
                              .Select(selector).ToList();
         }
 
+        public IEnumerable<TEntity> GetAll(Expression<Func<TEntity, bool>> predicate)
+        {
+            return _dbContext.Set<TEntity>()
+                             .Where(predicate)
+                             .ToList();
+                            
+        }
+
         //Add TEntity 
 
-        public int Add(TEntity entity)
+        public void Add(TEntity entity)
         {
             _dbContext.Set<TEntity>().Add(entity);
-            return _dbContext.SaveChanges();
+            
+
+
+            //Add In Order Table
+            //Add In Order Items Table
+            //Update Stock In Stores
+
+
+
         }
 
         //Update TEntity 
 
-        public int Update(TEntity entity)
+        public void Update(TEntity entity)
         {
             _dbContext.Set<TEntity>().Update(entity);
-            return _dbContext.SaveChanges();
+            
         }
 
         //Delete TEntity 
 
-        public int Remove(TEntity entity)
+        public void Remove(TEntity entity)
         {
             _dbContext.Set<TEntity>().Remove(entity);
-            return _dbContext.SaveChanges();
+            
         }
+
+      
 
         //public IEnumerable<TEntity> GetIEnumerable()
         //{
@@ -73,6 +93,6 @@ namespace Demo.DAL.Repositories.Classes
         //    return _dbContext.Set<TEntity>();
         //}
 
-        
+
     }
 }

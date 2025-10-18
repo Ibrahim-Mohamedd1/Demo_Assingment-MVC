@@ -11,12 +11,20 @@ using System.Threading.Tasks;
 
 namespace Demo.BLL.Services.Classes
 {
-    public class DepartmentService(IDepartmentRepository _departmentRepository) : IDepartmentService
+    public class DepartmentService : IDepartmentService
     {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public DepartmentService(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+
+
         //Get All Departments
         public IEnumerable<DepartmentDto> GetAllDepartmens()
         {
-            var depts = _departmentRepository.GetAll();
+            var depts = _unitOfWork.DepartmentRepository.GetAll();
             var departmentToReturn = depts.Select(d => d.ToDepartmentDto()); //Extension Method
             return departmentToReturn;
         }
@@ -24,7 +32,9 @@ namespace Demo.BLL.Services.Classes
         //Get By Id
         public DepartmentDetailsDto? GetDepartmentById(int id)
         {
-            var dept = _departmentRepository.GetByID(id);
+            var dept = _unitOfWork.DepartmentRepository.GetByID(id);
+
+
             //if (dept is null) return null;
             //else
             //{
@@ -70,27 +80,29 @@ namespace Demo.BLL.Services.Classes
 
         public int AddDepartment(CreatedDepartmentDto departmentDto)
         {
-            var entity = departmentDto.ToEntity();
-            return _departmentRepository.Add(entity);
+
+            _unitOfWork.DepartmentRepository.Add(departmentDto.ToEntity());
+            return _unitOfWork.SaveChanges();
 
         }
 
         public int UpdateDepartment(UpdateDepartmentDto departmentDto)
         {
-            var entity = departmentDto.ToEntity();
-            return _departmentRepository.Update(entity);
+
+            _unitOfWork.DepartmentRepository.Update(departmentDto.ToEntity());
+            return _unitOfWork.SaveChanges();
         }
 
         public bool DeleteDepartment(int id)
         {
-            var department = _departmentRepository.GetByID(id);
+            var department = _unitOfWork.DepartmentRepository.GetByID(id);
             if (department is null) return false;
             else
             {
-                var res = _departmentRepository.Remove(department);
+                _unitOfWork.DepartmentRepository.Remove(department);
 
 
-                return res > 0 ? true : false;
+                return _unitOfWork.SaveChanges() > 0 ? true : false;
             }
         }
     }
