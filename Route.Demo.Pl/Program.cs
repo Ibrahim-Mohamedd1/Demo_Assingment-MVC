@@ -3,8 +3,10 @@ using Demo.BLL.Services.AttachmentServices;
 using Demo.BLL.Services.Classes;
 using Demo.BLL.Services.Interfaces;
 using Demo.DAL.Data.Contexts;
+using Demo.DAL.Models.IdentityModels;
 using Demo.DAL.Repositories.Classes;
 using Demo.DAL.Repositories.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -49,6 +51,16 @@ namespace Route.Demo.Pl
 
             //builder.Services.AddAutoMapper(typeof(ProjectReference).Assembly); //XXXXXXXXX
             builder.Services.AddAutoMapper(M => M.AddProfile( new MappingProfiles()));
+
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                //options.User.RequireUniqueEmail = true;
+                //options.Password.RequireUppercase = true;
+                //options.Password.RequireLowercase = true;
+            })
+                            .AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
+
             #endregion
 
             var app = builder.Build();
@@ -71,7 +83,7 @@ namespace Route.Demo.Pl
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}");
+                pattern: "{controller=Account}/{action=Register}/{id?}");
 
             app.Run();
         }
